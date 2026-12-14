@@ -3,11 +3,25 @@
 		"_postman_id": "9ef359fb-346b-4500-be24-6c60c6327436",
 		"name": "Uso de PrestoWebApi",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "10626916"
+		"_exporter_id": "10626916",
+		"description": [
+			"Ejemplos prácticos de uso del **Web API de Presto** organizados por escenarios.",
+			"",
+			"Cada carpeta es un flujo completo e independiente (Login → operaciones → Logout) y puede ejecutarse con el *Collection Runner*.",
+			"",
+			"**Antes de empezar**, rellenar las variables de la colección: `base_url`, `user`, `password`, `server_instance` y, para la carpeta 4, `project_path`. El resto se rellenan automáticamente.",
+			"",
+			"**Códigos de retorno (`retCode`)**",
+			"- `0`: operación completada.",
+			"- `10`: operación asíncrona en curso. Hay que consultar `CheckContinue` con el `requestGuid` recibido hasta obtener `0`.",
+			"- Cualquier otro valor: error (ver la respuesta).",
+			"",
+			"Repositorio: https://github.com/RIB-Presto/Coleccion-Postman-Uso-de-Presto-Web-API"
+		]
 	},
 	"item": [
 		{
-			"name": "Basic Communication",
+			"name": "1. Comunicación básica",
 			"item": [
 				{
 					"name": "Login",
@@ -64,7 +78,8 @@
 							"path": [
 								"Login"
 							]
-						}
+						},
+						"description": "Inicia sesión y guarda `session_guid` para el resto de peticiones."
 					},
 					"response": []
 				},
@@ -115,7 +130,8 @@
 							"path": [
 								"GetServerInfo"
 							]
-						}
+						},
+						"description": "Devuelve información del servidor (versión, etc.)."
 					},
 					"response": []
 				},
@@ -164,7 +180,8 @@
 							"path": [
 								"IsAlive"
 							]
-						}
+						},
+						"description": "Comprueba que la sesión sigue activa."
 					},
 					"response": []
 				},
@@ -215,14 +232,16 @@
 							"path": [
 								"Logout"
 							]
-						}
+						},
+						"description": "Cierra la sesión."
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Comprueba que el Web API es accesible: inicia sesión, consulta la información del servidor, verifica que la sesión sigue activa y la cierra."
 		},
 		{
-			"name": "List Folders",
+			"name": "2. Listado de carpetas",
 			"item": [
 				{
 					"name": "Login",
@@ -279,7 +298,8 @@
 							"path": [
 								"Login"
 							]
-						}
+						},
+						"description": "Inicia sesión y guarda `session_guid` para el resto de peticiones."
 					},
 					"response": []
 				},
@@ -328,7 +348,8 @@
 							"path": [
 								"ListFolders"
 							]
-						}
+						},
+						"description": "Lista las subcarpetas de `path` (vacío = raíz)."
 					},
 					"response": []
 				},
@@ -379,14 +400,16 @@
 							"path": [
 								"Logout"
 							]
-						}
+						},
+						"description": "Cierra la sesión."
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Lista las carpetas de la raíz del servidor. Para listar otra carpeta, cambiar `path` en el cuerpo de ListFolders."
 		},
 		{
-			"name": "List Files",
+			"name": "3. Listado de archivos",
 			"item": [
 				{
 					"name": "Login",
@@ -443,7 +466,8 @@
 							"path": [
 								"Login"
 							]
-						}
+						},
+						"description": "Inicia sesión y guarda `session_guid` para el resto de peticiones."
 					},
 					"response": []
 				},
@@ -453,31 +477,26 @@
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"var jsonData = JSON.parse(responseBody);\r",
-									"\r",
-									"pm.test(\"ListFiles - Params not null\", function() {\r",
-									"    pm.expect(jsonData).to.not.equal(null);\r",
-									"});\r",
-									"\r",
-									"if (jsonData != null)\r",
-									"{\r",
-									"    pm.collectionVariables.set(\"request_guid\", jsonData.requestGuid);\r",
-									"    pm.collectionVariables.set(\"check_retries\", 20);\r",
-									"\r",
-									"    console.log(\"request_guid: \" + pm.collectionVariables.get(\"request_guid\")); \r",
-									"\r",
-									"    pm.test(\"ListFiles - Response Async\", function() {\r",
-									"        pm.expect(jsonData.retCode).to.equal(10);\r",
-									"    });\r",
-									"\r",
-									"    pm.test(\"ListFiles - Response Sync\", function() {\r",
-									"        pm.expect(jsonData.retCode).to.equal(0);\r",
-									"    });     \r",
-									"}"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"ListFiles - Response OK\", function () {",
+									"    pm.expect(jsonData).to.not.equal(null);",
+									"    pm.expect(jsonData.retCode).to.be.oneOf([0, 10]);   // 0: síncrona, 10: asíncrona",
+									"});",
+									"",
+									"if (jsonData.retCode == 10) {",
+									"    // Operación asíncrona: se consultará con CheckContinue",
+									"    pm.collectionVariables.set(\"request_guid\", jsonData.requestGuid);",
+									"    pm.collectionVariables.set(\"check_retries\", 20);",
+									"    console.log(\"request_guid: \" + jsonData.requestGuid);",
+									"} else {",
+									"    // Operación síncrona: no hace falta CheckContinue",
+									"    pm.collectionVariables.set(\"request_guid\", \"\");",
+									"    console.log(jsonData);",
+									"}"
+								]
 							}
 						}
 					],
@@ -507,7 +526,8 @@
 							"path": [
 								"ListFiles"
 							]
-						}
+						},
+						"description": "Lista los archivos de `path` (vacío = raíz). `recursive` indica si se incluyen subcarpetas. Si la respuesta es asíncrona (`retCode` 10) guarda `request_guid` para CheckListFiles."
 					},
 					"response": []
 				},
@@ -515,36 +535,41 @@
 					"name": "CheckListFiles",
 					"event": [
 						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Si la operación anterior fue síncrona no hay nada que consultar",
+									"if (!pm.collectionVariables.get(\"request_guid\")) {",
+									"    pm.execution.skipRequest();",
+									"}"
+								]
+							}
+						},
+						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"var jsonData = JSON.parse(responseBody);\r",
-									"\r",
-									"pm.test(\"CheckListFiles - Params not null\", function() {\r",
-									"    pm.expect(jsonData).to.not.equal(null);\r",
-									"});\r",
-									"\r",
-									"pm.test(\"CheckListFiles - Response OK\", function() {\r",
-									"    pm.expect(jsonData.retCode).to.equal(0);\r",
-									"});\r",
-									"\r",
-									"var checkId = jsonData.checkId;\r",
-									"var chekRetries = pm.collectionVariables.get(\"CheckRetries\", 20);\r",
-									"\r",
-									"pm.collectionVariables.set(\"CheckRetries\", Number(chekRetries) - 1);\r",
-									"\r",
-									"if (jsonData.retCode == 10 && chekRetries > 0) {\r",
-									"    setTimeout(function () {\r",
-									"        pm.execution.setNextRequest(\"CheckListFiles\");\r",
-									"    }, 300);\r",
-									"}\r",
-									"else\r",
-									"{\r",
-									"    pm.collectionVariables.set(\"project_guid\", jsonData.projectGuid);\r",
-									"}"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"var retries = Number(pm.collectionVariables.get(\"check_retries\")) - 1;",
+									"",
+									"pm.collectionVariables.set(\"check_retries\", retries);",
+									"",
+									"if (jsonData.retCode == 10 && retries > 0) {",
+									"    // Todavía en curso: se repite esta petición",
+									"    console.log(\"CheckListFiles: en curso, reintentos restantes \" + retries);",
+									"    setTimeout(function () {",
+									"        pm.execution.setNextRequest(\"CheckListFiles\");",
+									"    }, 300);",
+									"} else {",
+									"    pm.test(\"CheckListFiles - Response OK\", function () {",
+									"        pm.expect(jsonData.retCode).to.equal(0);",
+									"    });",
+									"    pm.collectionVariables.set(\"request_guid\", \"\");",
+									"    console.log(jsonData);",
+									"}"
+								]
 							}
 						}
 					],
@@ -559,7 +584,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"requestGuid\": \"{{RequestGuid}}\",\n    \"sessionGuid\": \"{{ClientGUID}}\"\n}",
+							"raw": "{\n    \"requestGuid\": \"{{request_guid}}\",\n    \"sessionGuid\": \"{{session_guid}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -574,7 +599,8 @@
 							"path": [
 								"CheckContinue"
 							]
-						}
+						},
+						"description": "Consulta el estado de ListFiles con CheckContinue. Se repite automáticamente mientras `retCode` sea 10 (máx. 20 intentos). Se omite si ListFiles respondió de forma síncrona."
 					},
 					"response": []
 				},
@@ -625,14 +651,16 @@
 							"path": [
 								"Logout"
 							]
-						}
+						},
+						"description": "Cierra la sesión."
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Lista los archivos de una carpeta. La operación puede ser asíncrona: si ListFiles devuelve `retCode` 10, CheckListFiles se repite hasta obtener el resultado."
 		},
 		{
-			"name": "Database Operations (Insert)",
+			"name": "4. Operaciones sobre base de datos",
 			"item": [
 				{
 					"name": "Login",
@@ -690,7 +718,8 @@
 							"path": [
 								"Login"
 							]
-						}
+						},
+						"description": "Inicia sesión y guarda `session_guid` para el resto de peticiones."
 					},
 					"response": []
 				},
@@ -700,30 +729,26 @@
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"var jsonData = JSON.parse(responseBody);\r",
-									"\r",
-									"pm.test(\"OpenProject - Params not null\", function() {\r",
-									"    pm.expect(jsonData).to.not.equal(null);\r",
-									"});\r",
-									"\r",
-									"if (jsonData != null)\r",
-									"{\r",
-									"    pm.collectionVariables.set(\"request_guid\", jsonData.requestGuid);\r",
-									"    pm.collectionVariables.set(\"check_retries\", 20);\r",
-									"\r",
-									"    console.log(\"request_guid: \" + pm.collectionVariables.get(\"request_guid\")); \r",
-									"\r",
-									"    var retCode = jsonData.retCode;\r",
-									"\r",
-									"    if (retCode == 10)\r",
-									"    {\r",
-									"        pm.execution.setNextRequest(\"CheckOpenProject\");\r",
-									"    }   \r",
-									"}"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"OpenProject - Response OK\", function () {",
+									"    pm.expect(jsonData).to.not.equal(null);",
+									"    pm.expect(jsonData.retCode).to.be.oneOf([0, 10]);   // 0: síncrona, 10: asíncrona",
+									"});",
+									"",
+									"if (jsonData.retCode == 10) {",
+									"    // Operación asíncrona: se consultará con CheckContinue",
+									"    pm.collectionVariables.set(\"request_guid\", jsonData.requestGuid);",
+									"    pm.collectionVariables.set(\"check_retries\", 20);",
+									"    console.log(\"request_guid: \" + jsonData.requestGuid);",
+									"} else {",
+									"    // Operación síncrona: no hace falta CheckContinue",
+									"    pm.collectionVariables.set(\"request_guid\", \"\");",
+									"    pm.collectionVariables.set(\"project_guid\", jsonData.projectGuid);",
+									"}"
+								]
 							}
 						}
 					],
@@ -747,7 +772,8 @@
 							"path": [
 								"OpenProject"
 							]
-						}
+						},
+						"description": "Abre la obra de `project_path`. Si la respuesta es síncrona guarda `project_guid`; si es asíncrona (`retCode` 10) guarda `request_guid` para CheckOpenProject."
 					},
 					"response": []
 				},
@@ -755,36 +781,41 @@
 					"name": "CheckOpenProject",
 					"event": [
 						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Si la operación anterior fue síncrona no hay nada que consultar",
+									"if (!pm.collectionVariables.get(\"request_guid\")) {",
+									"    pm.execution.skipRequest();",
+									"}"
+								]
+							}
+						},
+						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"var jsonData = JSON.parse(responseBody);\r",
-									"\r",
-									"pm.test(\"CheckOpenProject - Params not null\", function() {\r",
-									"    pm.expect(jsonData).to.not.equal(null);\r",
-									"});\r",
-									"\r",
-									"pm.test(\"CheckOpenProject - Response OK\", function() {\r",
-									"    pm.expect(jsonData.retCode).to.equal(0);\r",
-									"});\r",
-									"\r",
-									"var checkId = jsonData.checkId;\r",
-									"var chekRetries = pm.collectionVariables.get(\"CheckRetries\", 20);\r",
-									"\r",
-									"pm.collectionVariables.set(\"CheckRetries\", Number(chekRetries) - 1);\r",
-									"\r",
-									"if (jsonData.retCode == 10 && chekRetries > 0) {\r",
-									"    setTimeout(function () {\r",
-									"        pm.execution.setNextRequest(\"CheckOpenProject\");\r",
-									"    }, 300);\r",
-									"}\r",
-									"else\r",
-									"{\r",
-									"    pm.collectionVariables.set(\"project_guid\", jsonData.projectGuid);\r",
-									"}"
-								],
 								"type": "text/javascript",
-								"packages": {}
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"var retries = Number(pm.collectionVariables.get(\"check_retries\")) - 1;",
+									"",
+									"pm.collectionVariables.set(\"check_retries\", retries);",
+									"",
+									"if (jsonData.retCode == 10 && retries > 0) {",
+									"    // Todavía en curso: se repite esta petición",
+									"    console.log(\"CheckOpenProject: en curso, reintentos restantes \" + retries);",
+									"    setTimeout(function () {",
+									"        pm.execution.setNextRequest(\"CheckOpenProject\");",
+									"    }, 300);",
+									"} else {",
+									"    pm.test(\"CheckOpenProject - Response OK\", function () {",
+									"        pm.expect(jsonData.retCode).to.equal(0);",
+									"    });",
+									"    pm.collectionVariables.set(\"request_guid\", \"\");",
+									"    pm.collectionVariables.set(\"project_guid\", jsonData.projectGuid);",
+									"}"
+								]
 							}
 						}
 					],
@@ -808,7 +839,8 @@
 							"path": [
 								"CheckContinue"
 							]
-						}
+						},
+						"description": "Consulta el estado de OpenProject con CheckContinue hasta que la obra esté abierta (máx. 20 intentos) y guarda `project_guid`. Se omite si OpenProject respondió de forma síncrona."
 					},
 					"response": []
 				},
@@ -818,42 +850,15 @@
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"var jsonData = JSON.parse(responseBody);\r",
-									"\r",
-									"pm.test(\"InitRecord - Params not null\", function() {\r",
-									"    pm.expect(jsonData).to.not.equal(null);\r",
-									"});\r",
-									"\r",
-									"if (jsonData != null)\r",
-									"{\r",
-									"    pm.test(\"InitRecord - Response OK\", function() {\r",
-									"        pm.expect(jsonData.retCode).to.equal(0);\r",
-									"    });\r",
-									"\r",
-									"    var recordCount = pm.collectionVariables.get(\"com_record_count\");\r",
-									"\r",
-									"    pm.collectionVariables.set(\"com_record_count\", Number(recordCount) + 1);\r",
-									"\r",
-									"    if (recordCount < pm.collectionVariables.get(\"com_max_record_count\")) {\r",
-									"        pm.execution.setNextRequest(\"SetFieldCode\");\r",
-									"    }\r",
-									"}"
-								],
 								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
 								"exec": [
-									""
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
+									"var jsonData = pm.response.json();",
+									"",
+									"pm.test(\"InsertRecord - Response OK\", function () {",
+									"    pm.expect(jsonData).to.not.equal(null);",
+									"    pm.expect(jsonData.retCode).to.equal(0);",
+									"});"
+								]
 							}
 						}
 					],
@@ -883,7 +888,8 @@
 							"path": [
 								"DataBaseOpInsertRecord"
 							]
-						}
+						},
+						"description": "Inserta en una sola llamada los registros del cuerpo (1.000 conceptos de ejemplo). Para insertar otros datos, modificar `table` y `rows`."
 					},
 					"response": []
 				},
@@ -932,7 +938,8 @@
 							"path": [
 								"CloseProject"
 							]
-						}
+						},
+						"description": "Cierra la obra abierta."
 					},
 					"response": []
 				},
@@ -983,11 +990,13 @@
 							"path": [
 								"Logout"
 							]
-						}
+						},
+						"description": "Cierra la sesión."
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "Abre la obra indicada en `project_path`, inserta 1.000 conceptos de ejemplo en la tabla Conceptos (`Code 0` … `Code 999`, naturaleza 5 = partida), cierra la obra y la sesión.\n\n⚠️ Modifica la obra: usar una obra de pruebas."
 		}
 	],
 	"event": [
@@ -1014,64 +1023,49 @@
 	],
 	"variable": [
 		{
-			"key": "server_instance",
-			"value": ""
-		},
-		{
 			"key": "base_url",
-			"value": ""
+			"value": "",
+			"description": "URL base del Web API (p. ej. https://servidor/webapi)"
 		},
 		{
 			"key": "user",
-			"value": ""
+			"value": "",
+			"description": "Usuario de Presto Cloud"
 		},
 		{
 			"key": "password",
-			"value": ""
+			"value": "",
+			"description": "Contraseña del usuario"
 		},
 		{
-			"key": "session_guid",
-			"value": ""
+			"key": "server_instance",
+			"value": "",
+			"description": "Identificador de la instancia del servidor"
 		},
 		{
 			"key": "project_path",
-			"value": ""
+			"value": "",
+			"description": "Ruta de la obra que se abre en la carpeta 4 (p. ej. Obra para pruebas.Presto)"
+		},
+		{
+			"key": "session_guid",
+			"value": "",
+			"description": "Automática: identificador de sesión obtenido en Login"
 		},
 		{
 			"key": "request_guid",
-			"value": ""
-		},
-		{
-			"key": "project_guid",
-			"value": ""
+			"value": "",
+			"description": "Automática: identificador de la operación asíncrona pendiente"
 		},
 		{
 			"key": "check_retries",
-			"value": ""
+			"value": "",
+			"description": "Automática: reintentos restantes de CheckContinue"
 		},
 		{
-			"key": "CheckRetries",
-			"value": ""
-		},
-		{
-			"key": "obj_guid",
-			"value": ""
-		},
-		{
-			"key": "com_record_count",
-			"value": ""
-		},
-		{
-			"key": "value_code",
-			"value": ""
-		},
-		{
-			"key": "value_description",
-			"value": ""
-		},
-		{
-			"key": "com_max_record_count",
-			"value": "10"
+			"key": "project_guid",
+			"value": "",
+			"description": "Automática: identificador de la obra abierta"
 		}
 	]
 }
