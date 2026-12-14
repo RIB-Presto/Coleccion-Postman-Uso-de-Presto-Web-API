@@ -5,9 +5,11 @@ Incluye peticiones organizadas por escenarios que permiten probar fácilmente la
 
 Esta colección está pensada como **guía práctica y punto de partida** para desarrolladores que necesiten integrar o probar la API desde herramientas como Postman.
 
+Si prefieres trabajar en C#, consulta [PrestoCloud-client-base](https://github.com/RIB-Presto/PrestoCloud-client-base) y los ejemplos que se basan en él.
+
 ---
 
-# 📦 Contenido
+# Contenido
 
 Cada carpeta es un **flujo completo e independiente** (Login → operaciones → Logout) que puede ejecutarse por separado.
 
@@ -54,11 +56,11 @@ Ejemplo de modificación de datos dentro de una obra.
 * **CloseProject** – Cierra la obra.
 * Logout
 
-> ⚠️ Este flujo **modifica la obra**. Utiliza siempre una obra de pruebas.
+> **Importante:** este flujo **modifica la obra**. Utiliza siempre una obra de pruebas.
 
 ---
 
-# 🔄 Operaciones asíncronas y códigos de retorno
+# Operaciones asíncronas y códigos de retorno
 
 Todas las respuestas incluyen un campo `retCode`:
 
@@ -90,7 +92,7 @@ La colección gestiona esto automáticamente:
 
 ---
 
-# ⚙️ Variables
+# Variables
 
 Las variables están definidas en la propia colección (pestaña **Variables**).
 
@@ -113,11 +115,11 @@ Las variables están definidas en la propia colección (pestaña **Variables**).
 | `check_retries` | Reintentos restantes de `CheckContinue`               |
 | `project_guid`  | Identificador de la obra abierta                      |
 
-> 💡 Para no guardar la contraseña dentro de la colección, puedes crear un **Environment** de Postman con las mismas variables; los valores del Environment tienen prioridad.
+> **Consejo:** para no guardar la contraseña dentro de la colección, puedes crear un **Environment** de Postman con las mismas variables; los valores del Environment tienen prioridad.
 
 ---
 
-# 🚀 Uso
+# Uso
 
 ## 1. Importar la colección
 
@@ -142,7 +144,7 @@ Cada petición incluye una descripción con lo que hace y qué datos usa.
 
 ---
 
-# 🧪 Tests incluidos
+# Tests incluidos
 
 Los scripts de la colección:
 
@@ -153,7 +155,7 @@ Los scripts de la colección:
 
 ---
 
-# 📂 Estructura de la colección
+# Estructura de la colección
 
 ```
 Uso de PrestoWebApi
@@ -186,7 +188,7 @@ Uso de PrestoWebApi
 
 ---
 
-# 👨‍💻 Requisitos
+# Requisitos
 
 * Postman
 * Acceso a un servidor con el **Web API de Presto**
@@ -195,7 +197,7 @@ Uso de PrestoWebApi
 
 ---
 
-# 📄 Licencia
+# Licencia
 
 Publicado bajo **The Unlicense** (dominio público).
 Puedes adaptarlo y reutilizarlo según tus necesidades.
